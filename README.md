@@ -1,5 +1,8 @@
 # Simple Extended Raid Time
 
+> **NOT compatible with Fika.** This mod only works in solo SPT raids. Fika creates its raids with
+> different code, so raid time won't be extended.
+
 A small client mod for SPT 5.0 that makes solo raids last longer. It adds extra real-life hours
 to each map's normal raid time. The default is 24 hours, and you can set anything from 0 to 72
 in the F12 menu.
@@ -30,7 +33,6 @@ You should see, for a 40-minute map: `Raid time changed from 40 to 1480 minutes.
 
 - If a new SPT build breaks the mod, run `build.py` again. If it still fails, look for
   `RaidTimePatch` in `LogOutput.log`.
-- Fika co-op raids aren't extended. Fika creates its raids with different code.
 - Timed events, such as trains, keep their normal schedule.
 
 ## Uninstall
