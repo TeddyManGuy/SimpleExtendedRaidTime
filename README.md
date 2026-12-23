@@ -25,7 +25,8 @@ A change applies to the next raid you start.
 
 ## Fika
 
-Fika support is **experimental**. It was written for Fika 3.0.0 on SPT 5.0.
+Fika support is **experimental and hasn't been tested in a real Fika raid**. It was written for
+Fika 3.0.0 on SPT 5.0. If you try it, please report how it went.
 
 - The **host** needs the mod, and the host's setting decides the raid length for everyone.
 - Other players should install it too. Without it, their raid clock leaves out full days.
@@ -47,3 +48,7 @@ You should see, for a 40-minute map: `Raid time changed from 40 to 760 minutes.`
 ## Uninstall
 
 Delete `BepInEx/plugins/ExtendedRaidTime`.
+
+## License
+
+[MIT](LICENSE)
