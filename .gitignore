@@ -1,0 +1,5 @@
+bin/
+obj/
+output/
+__pycache__/
+.vs/
