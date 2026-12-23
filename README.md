@@ -4,7 +4,7 @@
 > different code, so raid time won't be extended.
 
 A small client mod for SPT 5.0 that makes solo raids last longer. It adds extra real-life hours
-to each map's normal raid time. The default is 24 hours, and you can set anything from 0 to 72
+to each map's normal raid time. The default is 12 hours, and you can set anything from 0 to 72
 in the F12 menu.
 
 Created by **teddymanguy** and **Claude** (Anthropic's AI assistant).
@@ -27,10 +27,11 @@ A change applies to the next raid you start.
 ## Check that it works
 
 After starting a raid, open `BepInEx/LogOutput.log` and search for `Raid time changed`.
-You should see, for a 40-minute map: `Raid time changed from 40 to 1480 minutes.`
+You should see, for a 40-minute map: `Raid time changed from 40 to 760 minutes.`
 
 ## Good to know
 
+- The raid clock shows total hours, so 72 extra hours on a 40-minute map starts at `72:40:00`.
 - If a new SPT build breaks the mod, run `build.py` again. If it still fails, look for
   `RaidTimePatch` in `LogOutput.log`.
 - Timed events, such as trains, keep their normal schedule.
