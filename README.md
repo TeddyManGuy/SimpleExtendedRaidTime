@@ -1,5 +1,7 @@
 # Simple Extended Raid Time
 
+<img src="thumbnail.png" alt="Simple Extended Raid Time: a raid clock reading +12H" width="300">
+
 A small client mod for SPT 5.0 that makes raids last longer, solo or in Fika co-op. It adds extra real-life hours
 to each map's normal raid time. The default is 12 hours, and you can set anything from 0 to 72
 in the F12 menu.
