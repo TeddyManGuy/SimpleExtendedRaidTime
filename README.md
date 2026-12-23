@@ -1,9 +1,6 @@
 # Simple Extended Raid Time
 
-> **NOT compatible with Fika.** This mod only works in solo SPT raids. Fika creates its raids with
-> different code, so raid time won't be extended.
-
-A small client mod for SPT 5.0 that makes solo raids last longer. It adds extra real-life hours
+A small client mod for SPT 5.0 that makes raids last longer, solo or in Fika co-op. It adds extra real-life hours
 to each map's normal raid time. The default is 12 hours, and you can set anything from 0 to 72
 in the F12 menu.
 
@@ -23,6 +20,15 @@ The script builds the mod and copies it to `BepInEx/plugins/ExtendedRaidTime`.
 
 Press **F12** in game, open **Extended Raid Time** and change **Extra raid time (hours)**.
 A change applies to the next raid you start.
+
+## Fika
+
+Fika support is **experimental**. It was written for Fika 3.0.0 on SPT 5.0.
+
+- The **host** needs the mod, and the host's setting decides the raid length for everyone.
+- Other players should install it too. Without it, their raid clock leaves out full days.
+- On a headless host, there's no F12 menu. Start it once with the mod installed, then edit
+  `BepInEx/config/com.extendedraidtime.client.cfg` and restart it.
 
 ## Check that it works
 

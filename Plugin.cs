@@ -1,5 +1,6 @@
 // ExtendedRaidTime - a client mod for SPT 5.0.
-// It adds extra real-life hours to the raid timer. The amount is set in the F12 menu.
+// It adds extra real-life hours to the raid timer, in solo raids and in Fika co-op raids.
+// The amount is set in the F12 menu.
 //
 // If you know Python: "using" is like "import", // is like #,
 // and curly braces { } do the job that indentation does in Python.
@@ -18,11 +19,16 @@ using SPTushonka.Reflection.Patching;
 namespace ExtendedRaidTime;
 
 // This line tells BepInEx the mod's unique ID, its display name and its version.
-[BepInPlugin("com.extendedraidtime.client", "Extended Raid Time", "1.1.0")]
+[BepInPlugin("com.extendedraidtime.client", "Extended Raid Time", "1.2.0")]
 // Load after SPT's own core plugin.
 [BepInDependency("com.sptushonka.core")]
+// If Fika is installed, load after it too. "Soft" means the mod also works without Fika.
+[BepInDependency(FikaId, BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
+    // Fika's unique mod ID.
+    private const string FikaId = "com.fika.core";
+
     // The setting shown in the F12 menu. "float" means a decimal number.
     internal static ConfigEntry<float> ExtraHours;
 
@@ -41,32 +47,51 @@ public class Plugin : BasePlugin
             new ConfigDescription(
                 "Real-life hours added on top of each map's normal raid time. "
                 + "0 = normal raid time, 0.5 = 30 extra minutes. "
-                + "Changes apply to the next raid you start.",
+                + "Changes apply to the next raid you start. In Fika raids, the host's setting is used.",
                 new AcceptableValueRange<float>(0f, 72f))); // lowest and highest allowed
 
         // Switch on the patches defined below.
         new RaidTimePatch().Enable();
 
-        // The clock fix only changes what the clock shows. If a game update breaks it,
-        // write that to the log and carry on, so raids still get extended.
-        // (try/catch is C#'s version of Python's try/except.)
-        try
+        TryEnable(new RaidClockPatch(), "Clock fix not applied, so the clock may hide full days");
+
+        if (IL2CPPChainloader.Instance.Plugins.ContainsKey(FikaId))
         {
-            new RaidClockPatch().Enable();
-        }
-        catch (Exception error)
-        {
-            LogSource.LogWarning($"Clock fix not applied, so the clock may hide full days: {error.Message}");
+            TryEnable(new FikaRaidTimePatch(), "Fika support not applied, so Fika raids won't be extended");
         }
 
         LogSource.LogInfo($"Loaded. Raids will be extended by {ExtraHours.Value} hour(s).");
+    }
+
+    // Switches on an optional patch. If a game or Fika update breaks it, this writes a warning
+    // to the log and carries on, so the rest of the mod still works.
+    // (try/catch is C#'s version of Python's try/except.)
+    private static void TryEnable(ModulePatch patch, string warning)
+    {
+        try
+        {
+            patch.Enable();
+        }
+        catch (Exception error)
+        {
+            LogSource.LogWarning($"{warning}: {error.Message}");
+        }
+    }
+
+    // Takes the normal raid length and returns the extended one.
+    internal static TimeSpan AddExtraTime(TimeSpan normal)
+    {
+        TimeSpan extended = normal + TimeSpan.FromHours(ExtraHours.Value);
+        LogSource.LogInfo(
+            $"Raid time changed from {normal.TotalMinutes:0} to {extended.TotalMinutes:0} minutes.");
+        return extended;
     }
 }
 
 // A "patch" makes our code run when one of the game's own methods runs.
 public class RaidTimePatch : ModulePatch
 {
-    // Which game method to hook: LocalGame.Create, which sets up every solo raid.
+    // Which game method to hook: LocalGame.Create, which sets up solo raids.
     protected override MethodBase GetTargetMethod()
     {
         return AccessTools.Method(typeof(LocalGame), nameof(LocalGame.Create));
@@ -78,13 +103,28 @@ public class RaidTimePatch : ModulePatch
     [PatchPrefix]
     public static void Prefix(ref Il2CppSystem.TimeSpan sessionTime)
     {
-        TimeSpan normal = new TimeSpan(sessionTime.Ticks);
-        TimeSpan extended = normal + TimeSpan.FromHours(Plugin.ExtraHours.Value);
-
+        // The game has its own TimeSpan type, so convert to C#'s and back.
+        TimeSpan extended = Plugin.AddExtraTime(new TimeSpan(sessionTime.Ticks));
         sessionTime = new Il2CppSystem.TimeSpan(extended.Ticks);
+    }
+}
 
-        Plugin.LogSource.LogInfo(
-            $"Raid time changed from {normal.TotalMinutes:0} to {extended.TotalMinutes:0} minutes.");
+// Fika sets up its raids with its own class, CoopGame, so it needs its own patch.
+// The host's raid length is what counts: Fika sends it to everyone who joins.
+public class FikaRaidTimePatch : ModulePatch
+{
+    // Fika's class is looked up by name, so the mod can be built and run without Fika.
+    protected override MethodBase GetTargetMethod()
+    {
+        Type coopGame = AccessTools.TypeByName("Fika.Core.Main.GameMode.CoopGame");
+        return AccessTools.DeclaredMethod(coopGame, "Create");
+    }
+
+    // Fika uses C#'s own TimeSpan, so there's nothing to convert here.
+    [PatchPrefix]
+    public static void Prefix(ref TimeSpan sessionTime)
+    {
+        sessionTime = Plugin.AddExtraTime(sessionTime);
     }
 }
 
